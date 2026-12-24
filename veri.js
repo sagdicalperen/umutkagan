@@ -1,7 +1,8 @@
 // Sitenin hazır kartları ve soruları. Öğretmen bölümünde eklenenler yalnızca o cihazda saklanır.
+// foto: resmi gerçek fotoğraf olan kart
 // grup: kisi | yiyecek | disari | ihtiyac | eylem     e: "gidelim" ile okunuşu (parka, eve)
 const KARTLAR = [
-  {id:'anne', ad:'anne', grup:'kisi'}, {id:'baba', ad:'baba', grup:'kisi'},
+  {id:'anne', ad:'anne', grup:'kisi', foto:true}, {id:'baba', ad:'baba', grup:'kisi', foto:true},
   {id:'alperen', ad:'Alperen', grup:'kisi'}, {id:'hatice', ad:'Hatice teyze', grup:'kisi'},
 
   {id:'pilav', ad:'pilav', grup:'yiyecek'}, {id:'corba', ad:'çorba', grup:'yiyecek'}, {id:'makarna', ad:'makarna', grup:'yiyecek'},

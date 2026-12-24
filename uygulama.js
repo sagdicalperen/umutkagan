@@ -16,7 +16,7 @@ const kartlar = () => [...KARTLAR, ...ekKart].filter(k => !gizli.includes(k.id))
 const grup = g => kartlar().filter(k => k.grup === g);
 const sorular = () => [...SORULAR, ...ekSoru].filter(s => !gizli.includes('s-' + s.id));
 const resim = id => foto[id] || (KARTLAR.some(k => k.id === id) || SORULAR.some(s => s.resim === id) ? `resim/${id}.webp` : '');
-const gorsel = (id, ad = '') => resim(id) ? `<img src="${kacir(resim(id))}" alt="" class="${foto[id] ? 'foto' : ''}">` : `<i class="bos">${kacir(ad.charAt(0))}</i>`;
+const gorsel = (id, ad = '') => resim(id) ? `<img src="${kacir(resim(id))}" alt="" class="${foto[id] || KARTLAR.some(k => k.id === id && k.foto) ? 'foto' : ''}">` : `<i class="bos">${kacir(ad.charAt(0))}</i>`;
 
 const IKON = {
   dinle: '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16 9c1.700 1.700 1.700 4.300 0 6M18.500 6.500c3 3 3 8 0 11"/></svg>',
