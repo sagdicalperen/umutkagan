@@ -19,6 +19,7 @@ const resim = id => foto[id] || (KARTLAR.some(k => k.id === id) || SORULAR.some(
 const gorsel = (id, ad = '') => resim(id) ? `<img src="${kacir(resim(id))}" alt="" class="${foto[id] || KARTLAR.some(k => k.id === id && k.foto) ? 'foto' : ''}">` : `<i class="bos">${kacir(ad.charAt(0))}</i>`;
 
 const IKON = {
+  geri: '<svg viewBox="0 0 24 24"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg>',
   dinle: '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16 9c1.700 1.700 1.700 4.300 0 6M18.500 6.500c3 3 3 8 0 11"/></svg>',
   ipucu: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15C6.500 13.500 5.500 11.800 5.500 9.500a6.500 6.500 0 0 1 13 0c0 2.300-1 4-3 5.500z"/></svg>',
   sil: '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg>'
@@ -78,66 +79,85 @@ const Q = ['ertyuıopğü', 'asdfghjklşi', 'zcvbnmöç'], ALF = ['abcçdefg', '
 const klavye = rakam => (rakam ? ['1234567890'] : []).concat(Ayar.klavye === 'q' ? Q : ALF)
   .map(s => `<div>${[...s].map(h => `<button type="button" data-h="${h}">${h}</button>`).join('')}</div>`).join('');
 
-/* ---------- 2. Yaz: resme bak, kelimeyi yaz ----------
-   Yardım kelimenin kendi basamağıyla azalır:
-   0 bakarak yaz, 1 bak-gizle-yaz, 2 karışık harfler, 3 fazladan harfler, 4 klavye.
-   İpucu kendiliğinden gelmez; istenince görünüp kaybolur ve o kelime biraz sonra ipucusuz tekrar sorulur. */
-const BASAMAK = ['Bakarak yazar', 'Bakar, kelime gizlenir, yazar', 'Karışık harfleri dizer', 'Fazladan harfler arasından seçer', 'Klavyeyle kendi yazar'];
-const durum = id => Object.assign({b: 1, art: 0, log: []}, basamak[id]);
-function isle(id, kendi) {
-  const d = durum(id);
+/* ---------- 2. Yaz: beş etkinlik ----------
+   esle: kelimeyle resmi eşler. eksik: eksik harfi tamamlar. harf: karışık harfleri dizer.
+   klavye: soluk yazılı kelimeyi klavyede bulur. resim: gördüğü resmi klavyeyle yazar.
+   Yardım her kelimede kendiliğinden azalır (basamak). İpucu kendiliğinden gelmez; istenince görünüp kaybolur
+   ve o kelime biraz sonra ipucusuz tekrar sorulur. */
+const BASAMAK = ['Kelimeye bakarak yazar', 'Bakar, kelime gizlenir, yazar', 'Kelimeyi görmeden yazar'];
+const ETKINLIK = {esle: 'Eşleştir', eksik: 'Eksik harf', harf: 'Harfleri birleştir', klavye: 'Klavyede bul', resim: 'Resmi yaz'};
+const SON = {eksik: 2, harf: 1, klavye: 0, resim: 2}; // en yüksek basamak
+const anahtar = (mod, id) => mod === 'resim' ? id : mod + ':' + id;
+const durum = (id, ilk = 1, son = 2) => { const d = Object.assign({b: ilk, art: 0, log: []}, basamak[id]); d.b = Math.min(d.b, son); return d };
+const seviye = (mod, id) => durum(anahtar(mod, id), mod === 'resim' ? 1 : 0, SON[mod]);
+function sonuc(mod, kendi) {
+  const g = durum('_' + mod); g.log = [...g.log, kendi ? 1 : 0].slice(-10); basamak['_' + mod] = g; Depo.koy('basamak', basamak);
+}
+function isle(mod, id, kendi) {
+  const d = seviye(mod, id);
   d.log = [...d.log, kendi ? 1 : 0].slice(-8);
   d.art = kendi ? Math.max(1, d.art + 1) : Math.min(-1, d.art - 1);
-  if (d.art >= 2 && d.b < 4) { d.b++; d.art = 0 }
+  if (d.art >= 2 && d.b < SON[mod]) { d.b++; d.art = 0 }
   if (d.art <= -2 && d.b > 0) { d.b--; d.art = 0 }
-  basamak[id] = d; Depo.koy('basamak', basamak);
+  basamak[anahtar(mod, id)] = d; sonuc(mod, kendi);
 }
 
 const Yaz = (() => {
   const kok = $('#yaz'), TUR = 5;
-  let sira = [], tepsi = [], hedef, harf, yeri, taslar, ipucu, yanlis, kilit, sayac, bekle;
+  let mod = null, sira = [], tepsi = [], hedef = null, harf, yeri, taslar, ipucu, yanlis, kilit, sayac, bekle, duydu, es;
 
   const kelimeler = () => grup('yiyecek');
   const zaman = (f, ms) => { clearTimeout(sayac); sayac = setTimeout(f, ms) };
-  function dur() { clearTimeout(sayac); clearTimeout(bekle) }
+  function dur() { clearTimeout(sayac); clearTimeout(bekle); clearTimeout(goster.z); kok.classList.remove('bakiyor', 'sira-sende') }
+  const geri = `<button type="button" class="arac" data-is="menu" aria-label="Etkinliklere dön">${IKON.geri}</button>`;
 
-  function raf() {
-    dur(); sira = []; tepsi = [];
-    kok.innerHTML = `<header class="ust">${evDugme}<h1>Ne istiyorsun?</h1></header>
-      <div class="raf">${kelimeler().map(k => `<button type="button" class="kart" data-sec="${kacir(k.id)}">${gorsel(k.id, k.ad)}</button>`).join('')}</div>
-      <button type="button" class="buyuk" data-is="karisik">Karışık başla</button>`;
-    Ses.soyle('Ne yemek istersin?');
+  function menu() {
+    dur(); Ses.sus(); mod = null; hedef = null;
+    const kutu = s => `<u>${[...s].map(h => `<s class="${h === '_' ? 'yok' : ''}">${h === '_' ? '' : h}</s>`).join('')}</u>`, r = id => gorsel(id);
+    const ornek = {esle: r('balik') + '<u class="cizgi"></u><em>balık</em>', eksik: r('karpuz') + kutu('kar_uz'), harf: `<u class="daginik">${[...'livap'].map(h => `<s>${h}</s>`).join('')}</u>`, klavye: '<u class="tuscuk"><s>a</s><s>s</s><s class="bas">d</s><s>f</s></u>', resim: r('dondurma') + kutu('____')};
+    kok.innerHTML = `<header class="ust">${evDugme}<h1>Yaz</h1></header><div class="etkinlikler">${Object.entries(ETKINLIK).map(([m, ad]) => `<button type="button" class="e-${m}" data-mod="${m}"><b>${ad}</b><span class="ornek" aria-hidden="true">${ornek[m]}</span></button>`).join('')}</div>`;
   }
-  function basla(ilk) {
-    const k = karistir(kelimeler()).filter(x => x !== ilk);
-    sira = (ilk ? [ilk, ...k] : k).slice(0, TUR).map(k => ({k, tekrar: false}));
+  function basla(m) {
+    mod = m;
+    if (mod === 'esle') return esBasla();
+    sira = karistir(kelimeler()).slice(0, TUR).map(k => ({k, tekrar: false}));
     tepsi = []; tepsi.boy = sira.length; soru();
   }
+
+  /* Harfle çalışan dört etkinlik */
   function soru() {
     dur();
     if (!sira.length) return bitis();
     hedef = sira.shift(); harf = [...kucuk(hedef.k.ad)]; yeri = harf.map(h => h === ' ' ? ' ' : null);
     ipucu = 0; yanlis = 0; kilit = false;
-    const b = durum(hedef.k.id).b, h = harf.filter(x => x !== ' ');
-    if (b < 4) {
-      const fazla = b === 3 ? karistir([...'aeıioöuübcçdfgğhjklmnprsştvyz'].filter(x => !h.includes(x))).slice(0, 3) : [];
-      do taslar = karistir([...h, ...fazla]); while (taslar.length > 2 && new Set(h).size > 1 && taslar.join('') === h.join(''));
-    } else taslar = null;
-    kok.innerHTML = `<header class="ust">${evDugme}<div class="tepsi" aria-label="Tepsi">${Array.from({length: tepsi.boy}, (_, i) => `<i>${tepsi[i] ? gorsel(tepsi[i].k.id) + (tepsi[i].kendi ? '<img class="yildiz" src="resim/yildiz.webp" alt="yıldız">' : '') : ''}</i>`).join('')}</div></header>
-      <div class="yazim">
+    const b = seviye(mod, hedef.k.id).b, h = harf.filter(x => x !== ' ');
+    const fazla = (n, ...d) => karistir([...'aeıioöuübcçdfgğhjklmnprsştvyz'].filter(x => !h.includes(x) && !d.includes(x))).slice(0, n);
+    taslar = null;
+    if (mod === 'harf') {
+      do taslar = karistir([...h, ...(b ? fazla(3) : [])]); while (taslar.length > 2 && new Set(h).size > 1 && taslar.join('') === h.join(''));
+    } else if (mod === 'eksik') {
+      const yer = harf.map((x, i) => i).filter(i => harf[i] !== ' '), n = Math.min(b + 1, Math.max(1, yer.length - 1)), eksik = karistir(yer).slice(0, n);
+      yer.forEach(i => { if (!eksik.includes(i)) yeri[i] = {h: harf[i], ok: true, verili: true} });
+      if (b < 2) taslar = karistir([...eksik.map(i => harf[i]), ...fazla(3)]);
+    }
+    kok.innerHTML = `<header class="ust">${geri}<div class="tepsi" aria-label="Tepsi">${Array.from({length: tepsi.boy}, (_, i) => `<i>${tepsi[i] ? gorsel(tepsi[i].k.id, tepsi[i].k.ad) + (tepsi[i].kendi ? '<img class="yildiz" src="resim/yildiz.webp" alt="yıldız">' : '') : ''}</i>`).join('')}</div></header>
+      <div class="yazim m-${mod}">
         <div class="resimlik">${gorsel(hedef.k.id, hedef.k.ad)}<div id="goster" aria-live="polite"></div></div>
         <div class="is">
-          <div class="kutular" style="--n:${harf.length}">${harf.map((x, i) => x === ' ' ? '<s></s>' : `<b data-i="${i}"></b>`).join('')}</div>
+          <div class="kutular" style="--n:${harf.length}">${harf.map((x, i) => x === ' ' ? '<s></s>' : `<b data-i="${i}"${mod === 'klavye' ? ` data-soluk="${x}"` : ''}></b>`).join('')}</div>
           <p id="soz" aria-live="polite"></p>
           <div class="tuslar ${taslar ? 'taslar' : 'klavye'}">${taslar ? taslar.map((x, i) => `<button type="button" data-t="${i}">${x}</button>`).join('') : klavye(false)}</div>
-          <div class="alt"><button type="button" class="arac" data-is="sil" aria-label="Son harfi sil">${IKON.sil}</button>${Ayar.ipucu ? `<button type="button" class="ipucu" data-is="ipucu">${IKON.ipucu}İpucu</button>` : ''}</div>
+          <div class="alt">${mod === 'klavye' ? '' : `<button type="button" class="arac" data-is="sil" aria-label="Son harfi sil">${IKON.sil}</button>`}${Ayar.ipucu ? `<button type="button" class="ipucu" data-is="ipucu">${IKON.ipucu}İpucu</button>` : ''}</div>
         </div>
       </div>`;
-    if (b === 0) { goster(hedef.k.ad, 0); Ses.soyle('Bak ve yaz.') }
-    else if (b === 1 && !hedef.tekrar) {
+    if (hedef.tekrar && mod !== 'klavye') Ses.soyle('Şimdi ipucusuz yazalım.');
+    else if (mod !== 'resim') { duydu = hedef; Ses.soyle(hedef.k.ad) }
+    else if (b === 0) Ses.soyle('Bak ve yaz.');
+    else if (b === 1) {
       kilit = true; kok.classList.add('bakiyor'); goster(hedef.k.ad, 3000); Ses.soyle(hedef.k.ad);
       zaman(() => { kilit = false; kok.classList.remove('bakiyor'); Ses.soyle('Şimdi sen yaz.'); bekleme() }, 3000);
-    } else if (hedef.tekrar) Ses.soyle('Şimdi ipucusuz yazalım.');
+    }
+    if (mod === 'resim' && b === 0) goster(hedef.k.ad, 0);
     ciz(); bekleme();
   }
   function goster(t, ms) {
@@ -154,16 +174,18 @@ const Yaz = (() => {
   const bosluk = () => yeri.indexOf(null);
   function ciz() {
     const s = bosluk();
-    kok.querySelectorAll('.kutular b').forEach(b => { const i = +b.dataset.i, v = yeri[i]; b.textContent = v ? v.h : ''; b.className = (v ? 'dolu' : '') + (v && v.ok ? ' ok' : '') + (i === s ? ' simdi' : '') });
+    kok.querySelectorAll('.kutular b').forEach(b => { const i = +b.dataset.i, v = yeri[i]; b.textContent = v ? v.h : ''; b.className = (v ? 'dolu' : '') + (v && v.verili ? ' verili' : v && v.ok ? ' ok' : '') + (i === s ? ' simdi' : '') });
     if (taslar) kok.querySelectorAll('[data-t]').forEach(t => { t.disabled = yeri.some(v => v && v.t === +t.dataset.t) });
   }
+  function isikla(sec, sinif, ms) { const t = kok.querySelector(sec); if (!t) return; t.classList.add(sinif); setTimeout(() => t.classList.remove(sinif), ms) }
   function koy(h, t) {
-    const s = bosluk(); if (kilit || s < 0) return;
-    yeri[s] = {h, t}; ciz(); bekleme();
+    const s = bosluk(); if (!hedef || kilit || s < 0) return;
+    if (mod === 'klavye' && h !== harf[s]) { yanlis++; isikla(`[data-h="${h}"]`, 'salla', 450); isikla(`[data-h="${harf[s]}"]`, 'parla', 900); bekleme(); return }
+    yeri[s] = {h, t, ok: mod === 'klavye'}; ciz(); bekleme();
     if (bosluk() < 0) { kilit = true; zaman(bak, 450) }
   }
   function sil() {
-    if (kilit) return;
+    if (kilit || !hedef) return;
     for (let i = yeri.length - 1; i >= 0; i--) if (yeri[i] && yeri[i] !== ' ' && !yeri[i].ok) { yeri[i] = null; break }
     ciz(); bekleme();
   }
@@ -177,37 +199,82 @@ const Yaz = (() => {
     }, 900);
   }
   async function dogru() {
-    dur(); kok.classList.remove('sira-sende');
-    const kendi = ipucu === 0 && yanlis === 0, k = hedef.k;
-    isle(k.id, kendi);
-    yeri = yeri.map(v => v === ' ' ? v : {...v, ok: true}); ciz(); goster('', 1);
+    dur();
+    const kendi = ipucu === 0 && yanlis === 0, k = hedef.k, simdi = hedef;
+    isle(mod, k.id, kendi);
+    yeri = yeri.map(v => v === ' ' ? v : {...v, ok: true, verili: false}); ciz(); goster('', 1);
     if (kendi || hedef.tekrar) tepsi.push({k, kendi}); else sira.splice(Math.min(1, sira.length), 0, {k, tekrar: true});
     $('#soz').textContent = k.ad + ' istiyorum';
     kok.querySelector('.tuslar').outerHTML = `<div class="son">${kendi ? '<img src="resim/yildiz.webp" alt="yıldız">' : ''}<button type="button" class="buyuk" data-is="devam">Devam</button></div>`;
     kok.querySelector('.alt').remove();
-    const simdi = hedef;
     await Ses.soyle(buyukBas(k.ad) + ' istiyorum.');
     if (hedef === simdi && kok.querySelector('.son')) Ses.soyle(kendi ? 'Harika, kendin yazdın!' : 'Aferin, yazdın.');
   }
   // 1: kelimeyi duyar (yardım sayılmaz) 2: sıradaki harf görünüp kaybolur 3: kelimenin tamamı görünüp kaybolur
-  let duydu = null;
   function ipucuVer() {
-    if (kilit) return;
+    if (kilit || !hedef) return;
     bekleme();
+    if (mod === 'klavye') { ipucu++; isikla(`[data-h="${harf[bosluk()]}"]`, 'parla', 1400); return }
     if (duydu !== hedef) { duydu = hedef; Ses.soyle(hedef.k.ad); return }
     ipucu++;
-    if (ipucu === 1) { let i = harf.findIndex((h, i) => h !== ' ' && (!yeri[i] || yeri[i].h !== h)); goster(harf[Math.max(0, i)], 1400) }
+    if (ipucu === 1) { const i = harf.findIndex((h, i) => h !== ' ' && (!yeri[i] || yeri[i].h !== h)); goster(harf[Math.max(0, i)], 1400) }
     else { goster(hedef.k.ad, 2000); Ses.soyle(hedef.k.ad) }
   }
-  function bitis() {
-    kok.innerHTML = `<header class="ust">${evDugme}<h1>Tepsi doldu!</h1></header>
-      <div class="raf dolu">${tepsi.map(x => `<div class="kart">${gorsel(x.k.id, x.k.ad)}<span>${kacir(x.k.ad)}</span>${x.kendi ? '<img class="yildiz" src="resim/yildiz.webp" alt="yıldız">' : ''}</div>`).join('')}</div>
-      <button type="button" class="buyuk" data-is="raf">Bir daha</button>`;
+
+  /* Eşleştir: solda resimler, sağda kelimeler. Önce birine, sonra eşine dokunur. */
+  function esBasla() {
+    const k = karistir(kelimeler()).slice(0, 8); hedef = null; tepsi = []; tepsi.boy = k.length;
+    es = {turlar: k.length > 5 ? [k.slice(0, Math.ceil(k.length / 2)), k.slice(Math.ceil(k.length / 2))] : [k]}; esTur();
   }
-  const IS = {karisik: () => basla(), sil, ipucu: ipucuVer, devam: soru, raf};
+  function esTur() {
+    dur();
+    if (!es.turlar.length) return bitis();
+    es.tur = es.turlar.shift(); es.secili = null; es.tamam = []; es.hata = {}; es.kelime = karistir(es.tur);
+    if (es.tur.length > 2) while (es.kelime.every((k, i) => k === es.tur[i])) es.kelime = karistir(es.tur);
+    kok.innerHTML = `<header class="ust">${geri}<h1>Eşleştir</h1></header>
+      <div class="esle" style="--s:${es.tur.length}">${es.tur.map((k, i) => `<button type="button" class="kart" data-es="r" data-id="${kacir(k.id)}" aria-label="${kacir(k.ad)} resmi" style="--i:${i + 1};--y:1">${gorsel(k.id, k.ad)}</button>`).join('')}${es.kelime.map((k, i) => `<button type="button" class="kart" data-es="k" data-id="${kacir(k.id)}" style="--i:${i + 1};--y:2">${kacir(k.ad)}</button>`).join('')}<svg class="bag" aria-hidden="true"></svg></div>`;
+  }
+  // Eşlenen resimle kelimeyi, aralarındaki boşluktan geçen bir çizgiyle bağlar.
+  function cizgiler() {
+    const svg = kok.querySelector('.bag'); if (!svg) return;
+    const o = svg.getBoundingClientRect();
+    const yan = !matchMedia('(max-height:480px) and (orientation:landscape)').matches; // yatay telefonda kelimeler resimlerin altında
+    svg.innerHTML = es.tamam.map((id, i) => {
+      const [a, b] = ['r', 'k'].map(t => [...kok.querySelectorAll(`[data-es=${t}]`)].find(x => x.dataset.id === id).getBoundingClientRect());
+      const n = yan ? [a.right, a.top + a.height / 2, b.left, b.top + b.height / 2] : [a.left + a.width / 2, a.bottom, b.left + b.width / 2, b.top];
+      return `<line class="es${i}" x1="${n[0] - o.left}" y1="${n[1] - o.top}" x2="${n[2] - o.left}" y2="${n[3] - o.top}"/>`;
+    }).join('');
+  }
+  addEventListener('resize', cizgiler);
+  async function esSec(b) {
+    const {es: tur, id} = b.dataset;
+    if (es.tamam.includes(id)) return;
+    const o = es.secili;
+    if (!o || o.dataset.es === tur) { o?.classList.remove('secili'); es.secili = b; b.classList.add('secili'); if (tur === 'k') Ses.soyle(es.tur.find(k => k.id === id).ad); return }
+    const k = es.tur.find(k => k.id === id);
+    if (o.dataset.id !== id) {
+      [o, b].forEach(x => { es.hata[x.dataset.id] = 1 });
+      b.classList.add('salla'); setTimeout(() => b.classList.remove('salla'), 700); Ses.soyle('Bir daha dene.'); return;
+    }
+    es.secili = null; o.classList.remove('secili');
+    [o, b].forEach(x => x.classList.add('es', 'es' + es.tamam.length)); es.tamam.push(id); cizgiler();
+    const kendi = !es.hata[id], simdi = es.tur; tepsi.push({k, kendi}); sonuc('esle', kendi);
+    await Ses.soyle(k.ad);
+    if (es.tamam.length === simdi.length && es.tur === simdi && mod === 'esle' && !kok.querySelector('.buyuk')) kok.insertAdjacentHTML('beforeend', '<button type="button" class="buyuk" data-is="devam">Devam</button>');
+    cizgiler();
+  }
+
+  function bitis() {
+    dur(); hedef = null;
+    kok.innerHTML = `<header class="ust">${geri}<h1>Tepsi doldu!</h1></header>
+      <div class="raf dolu">${tepsi.map(x => `<div class="kart">${gorsel(x.k.id, x.k.ad)}<span>${kacir(x.k.ad)}</span>${x.kendi ? '<img class="yildiz" src="resim/yildiz.webp" alt="yıldız">' : ''}</div>`).join('')}</div>
+      <button type="button" class="buyuk" data-is="yine">Bir daha</button>`;
+  }
+  const IS = {sil, ipucu: ipucuVer, devam: () => mod === 'esle' ? esTur() : soru(), menu, yine: () => basla(mod)};
   kok.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sec) basla(kelimeler().find(k => k.id === b.dataset.sec));
+    if (b.dataset.mod) basla(b.dataset.mod);
+    else if (b.dataset.es) esSec(b);
     else if (b.dataset.t) koy(taslar[b.dataset.t], +b.dataset.t);
     else if (b.dataset.h) koy(b.dataset.h, -1);
     else IS[b.dataset.is]?.();
@@ -220,7 +287,7 @@ const Yaz = (() => {
     const t = taslar.findIndex((x, i) => x === h && !yeri.some(v => v && v.t === i));
     if (t >= 0) koy(h, t);
   }
-  return {ac: raf, dur() { dur(); kok.classList.remove('bakiyor', 'sira-sende'); hedef = null }, tus};
+  return {ac: menu, dur() { dur(); hedef = null; mod = null }, tus};
 })();
 
 /* ---------- 3. Cevapla: sesli ve yazılı soru ----------
@@ -326,8 +393,11 @@ const Ogretmen = (() => {
     <section><h2>Kendi sesiniz</h2>
       <p>Kelimeleri kendi sesinizle kaydedin, oyunlarda onlar çalsın. Hazır kartlar zaten Alperen'in sesiyle okunur; burası en çok yeni eklediğiniz kelimeler için işe yarar. Kaydı olmayan kelimeleri telefonun sesi okur.</p>
       <div id="kayitYeri"></div></section>
-    <section><h2>Yazma basamakları</h2>
-      <p>Bir kelimeyi üst üste iki kez yardımsız yazınca basamak kendiliğinden yükselir, iki kez yardım alınca bir basamak iner. Kutucuklar son denemelerdir; dolu olan yardımsız.</p>
+    <section><h2>Yaz bölümü nasıl gidiyor?</h2>
+      <p>Her etkinliğin son on denemesi. Dolu kutucuk yardımsız ve hatasız demek.</p>
+      <ul class="basamaklar">${Object.entries(ETKINLIK).map(([m, ad]) => `<li><b>${ad}</b><em>${durum('_' + m).log.map(x => `<i class="${x ? 'var' : ''}"></i>`).join('') || 'henüz deneme yok'}</em></li>`).join('')}</ul></section>
+    <section><h2>Resmi yaz: kelime basamakları</h2>
+      <p>Bir kelimeyi üst üste iki kez yardımsız yazınca basamak kendiliğinden yükselir, iki kez yardım alınca bir basamak iner. Eksik harf ve Harfleri birleştir de aynı şekilde kendiliğinden zorlaşır.</p>
       <ul class="basamaklar">${grup('yiyecek').map(k => { const d = durum(k.id); return `<li>${gorsel(k.id, k.ad)}<b>${kacir(k.ad)}</b><em>${d.log.map(x => `<i class="${x ? 'var' : ''}"></i>`).join('') || 'henüz deneme yok'}</em><select id="b-${kacir(k.id)}" data-bas="${kacir(k.id)}" aria-label="${kacir(k.ad)} basamağı">${BASAMAK.map((x, i) => `<option value="${i}" ${i === d.b ? 'selected' : ''}>${i + 1}. ${x}</option>`).join('')}</select></li>` }).join('')}</ul></section>
     <section><h2>Yeni kart</h2>
       <form id="kartF"><label>Kelime<input id="kAd" required maxlength="24" autocomplete="off"></label>

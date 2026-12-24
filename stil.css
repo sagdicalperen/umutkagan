@@ -180,3 +180,26 @@ form input,select{width:100%;min-height:48px;border:2px solid var(--cizgi);borde
 .secenek button:active{background:#fff4cf}.secenek button:disabled{opacity:.15}.secenek .parla{background:var(--sari);border-color:#a87800}.secenek .salla{border-color:#c22f1d}
 @media(orientation:landscape){.secenek{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px;margin:auto}.secenek button{font-size:clamp(20px,2.800vw,36px)}}
 @media(max-height:480px) and (orientation:landscape){.sorma:has(.secenek){grid-template-columns:minmax(0,1fr);justify-items:center}.sorma>.secenek{margin:6px 0}#ipucuYeri:not(:empty){top:58px}.secenek button{min-height:72px}}
+
+/* Yaz: etkinlik menüsü */
+.etkinlikler{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(84px,1fr);overflow-y:auto}
+.etkinlikler>button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:8px 18px;text-align:left}
+.etkinlikler>button>b{font-size:clamp(23px,6.600vw,38px);line-height:1.1}
+.e-esle{background:var(--sari)}.e-eksik{background:#a9d977}.e-harf{background:#ff8f80}.e-klavye{background:var(--mavi)}.e-resim{background:var(--turuncu)}
+.ornek{display:flex;align-items:center;justify-content:center;gap:8px}.ornek img{width:clamp(48px,13vw,76px);aspect-ratio:1;flex:none}
+.ornek em{font-style:normal;font-weight:700;background:#fff;border-radius:10px;padding:4px 10px;font-size:18px}
+.ornek u{text-decoration:none;display:flex;gap:3px}.ornek s{text-decoration:none;font-weight:700;font-size:16px;line-height:28px;width:20px;height:30px;text-align:center;background:#fff;border-radius:6px}.ornek .yok{background:none;box-shadow:inset 0 0 0 2.500px var(--ink)}
+.ornek .cizgi{flex:0 0 20px;height:4px;background:var(--ink);border-radius:2px}.daginik{gap:5px!important}.daginik s{width:28px;height:34px;line-height:33px;font-size:20px;transform:rotate(-9deg) translateY(4px)}.daginik s:nth-child(even){transform:rotate(8deg) translateY(-6px)}
+.tuscuk{gap:5px!important}.tuscuk s{width:32px;height:38px;line-height:36px;font-size:20px;box-shadow:inset 0 -4px 0 #c3d2e6}.tuscuk .bas{background:var(--sari);box-shadow:none;transform:translateY(3px)}
+.kutular .verili{background:#fff;border-color:transparent;border-bottom-color:var(--cizgi)}
+.kutular b[data-soluk]:empty::after{content:attr(data-soluk);color:#8b9ab0;font-weight:400}
+.klavye .parla{background:var(--sari);box-shadow:0 0 0 3px #a87800}.klavye .salla{background:#ffc9c1}
+.m-harf .resimlik{background:#ff8f80}.m-eksik .resimlik{background:#a9d977}.m-klavye .resimlik{background:var(--mavi)}.m-resim .resimlik{background:var(--turuncu)}
+/* Eşleştir */
+.esle{position:relative;flex:1;min-height:0;background:var(--sari);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--s),minmax(0,1fr));gap:12px clamp(22px,9vw,120px);padding:14px clamp(12px,4vw,60px)}
+.esle .kart{grid-area:var(--i)/var(--y);border:4px solid transparent;font-size:clamp(22px,6.400vw,42px);padding:4px;min-height:0;overflow-wrap:normal}.esle .kart img{height:100%;width:auto;max-height:190px;object-fit:contain;min-height:0}.esle .kart .bos{width:auto;height:90%}
+.esle .secili{border-color:var(--koyu);background:#e3f2ff}.esle .salla{border-color:#c22f1d}
+.esle .es{cursor:default;border-color:var(--e);background:color-mix(in srgb,var(--e) 28%,#fff)}.bag{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bag line{stroke:var(--e);stroke-width:7;stroke-linecap:round}
+.es0{--e:#1f7fd1}.es1{--e:#b0368f}.es2{--e:#2f8a4e}.es3{--e:#5b3fa8}
+@media(orientation:landscape){.etkinlikler{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}.etkinlikler>button{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;text-align:center;gap:22px;padding:8px}.etkinlikler>button>b{font-size:clamp(19px,2.500vw,34px);min-height:2.200em;display:grid;place-items:center}.ornek{flex-wrap:wrap}}
+@media(max-height:480px) and (orientation:landscape){.esle{grid-template-columns:repeat(var(--s),minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:44px 12px;padding:10px 14px}.etkinlikler s{zoom:.82}.esle .kart{grid-area:var(--y)/var(--i);font-size:20px}#yaz>.buyuk{margin:6px 16px}}
