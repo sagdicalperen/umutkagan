@@ -242,7 +242,7 @@ const Cevapla = (() => {
         <div class="cevapKutu" id="cevapKutu" aria-live="polite"></div>
         <p id="cSoz" aria-live="polite"></p>
         <div class="tuslar klavye">${klavye(true)}</div>
-        <div class="alt"><button type="button" class="arac" data-is="sil" aria-label="Son harfi sil">${IKON.sil}</button><button type="button" class="bosTus" data-h=" " aria-label="Boşluk"></button>${Ayar.ipucu ? `<button type="button" class="ipucu" data-is="ipucu">${IKON.ipucu}İpucu</button>` : ''}<button type="button" class="tamam" data-is="tamam">Tamam</button></div>
+        <div class="alt"><button type="button" class="arac" data-is="sil" aria-label="Son harfi sil">${IKON.sil}</button><button type="button" class="bosTus" data-h=" " aria-label="Boşluk">boşluk</button>${Ayar.ipucu ? `<button type="button" class="ipucu" data-is="ipucu">${IKON.ipucu}İpucu</button>` : ''}<button type="button" class="tamam" data-is="tamam">Tamam</button></div>
       </div>`;
     ciz(); Ses.soyle(s.soru);
   }
@@ -310,7 +310,7 @@ const Ogretmen = (() => {
     <p class="not">Eklediğiniz fotoğraf, kelime ve sorular yalnızca bu cihazda saklanır, internete gönderilmez. Başka bir telefona taşımak için en alttan yedek alın.</p>
     <p id="uyari" role="status"></p>
     <section><h2>Kendi sesiniz</h2>
-      <p>Kelimeleri kendi sesinizle kaydedin, oyunlarda sizin sesiniz çalsın. Bir cümledeki bütün kelimeler kayıtlı değilse o cümleyi telefonun sesi okur.</p>
+      <p>Kelimeleri kendi sesinizle kaydedin, oyunlarda onlar çalsın. Hazır kartlar zaten Alperen'in sesiyle okunur; burası en çok yeni eklediğiniz kelimeler için işe yarar. Kaydı olmayan kelimeleri telefonun sesi okur.</p>
       <div id="kayitYeri"></div></section>
     <section><h2>Yazma basamakları</h2>
       <p>Bir kelimeyi üst üste iki kez yardımsız yazınca basamak kendiliğinden yükselir, iki kez yardım alınca bir basamak iner. Kutucuklar son denemelerdir; dolu olan yardımsız.</p>
@@ -328,23 +328,23 @@ const Ogretmen = (() => {
     <section><h2>Ayarlar</h2><div class="ayar">
       <label>Klavye sırası<select id="aKlavye"><option value="q">Telefondaki gibi (Q)</option><option value="alf">Alfabe sırası</option></select></label>
       <label>İpucu düğmesi<select id="aIpucu"><option value="1">Görünsün</option><option value="">Görünmesin</option></select></label>
-      <label>Ses<select id="aSes"><option value="oto">Telefonun Türkçe sesi</option><option value="kayit">Hazır kayıtlar</option></select></label>
+      <label>Ses<select id="aSes"><option value="oto">Alperen'in sesi</option><option value="cihaz">Telefonun sesi</option></select></label>
       <label>Konuşma hızı<select id="aHiz"><option value="0.7">Yavaş</option><option value="0.85">Orta</option><option value="1">Normal</option></select></label>
       <button type="button" class="kucuk" id="dene">Sesi dene</button></div>
-      <p id="sesNot">${Ses.turkce() ? '' : 'Bu cihazda Türkçe ses bulunamadı, hazır kayıtlar kullanılıyor. Yeni eklediğiniz kelimelerin okunması için telefonun ayarlarından Türkçe ses indirin.'}</p></section>
+      <p id="sesNot">${Ses.turkce() ? '' : 'Bu cihazda Türkçe ses bulunamadı. Hazır kartlar yine okunur; yeni eklediğiniz kelimelerin okunması için telefonun ayarlarından Türkçe ses indirin.'}</p></section>
     <section><h2>Kartlar ve fotoğraflar</h2><p>Gerçek kişilerin ve evdeki yemeklerin fotoğraflarını koyabilirsiniz.</p>
       ${Object.entries(GRUP).map(([g, ad]) => `<h3>${ad}</h3><ul class="kartlar">${tumu().filter(k => k.grup === g).map(kart).join('')}</ul>`).join('')}</section>
     <section><h2>Yedek</h2><p>Fotoğraflar, kayıtlar, kelimeler ve sorular tek dosyada toplanır. Dosyayı öbür telefona gönderip orada “Yedekten yükle” deyin. Yüklemek, o telefondakilerin yerine geçer.</p>
       <p class="ikili"><button type="button" class="kucuk" id="yedekAl">Yedek al</button><label class="kucuk">Yedekten yükle<input type="file" id="yedekYukle" accept=".json,application/json"></label></p></section></div>`;
     kayitCiz();
-    $('#aKlavye').value = Ayar.klavye; $('#aIpucu').value = Ayar.ipucu ? '1' : ''; $('#aSes').value = Ayar.ses; $('#aHiz').value = String(Ayar.hiz);
+    $('#aKlavye').value = Ayar.klavye; $('#aIpucu').value = Ayar.ipucu ? '1' : ''; $('#aSes').value = Ayar.ses === 'cihaz' ? 'cihaz' : 'oto'; $('#aHiz').value = String(Ayar.hiz);
   }
 
   /* Kendi sesiyle kayıt: metinler tek tek gelir */
   let kacinci = 0, kaydedici = null;
   const okunacak = () => {
     const k = kartlar(), l = [...k.map(x => x.ad), ...k.filter(x => x.grup === 'disari' && x.e && x.e !== x.ad).map(x => x.e), 'gitmek istiyorum', 'gitmek istemiyorum',
-      ...sorular().map(x => x.soru), 'Adım Umut', 'Dokuz yaşındayım', 'En sevdiğim yemek', ...ekSoru.flatMap(x => x.cevap),
+      ...sorular().map(x => x.soru), ...sorular().map(x => x.tam).filter(x => !x.includes('{')), ...ekSoru.flatMap(x => x.cevap),
       'Bak ve yaz', 'Şimdi sen yaz', 'Bir daha dene', 'Harika, kendin yazdın', 'Aferin, yazdın', 'Şimdi ipucusuz yazalım', 'Bitti'];
     const g = new Set(); return l.filter(x => !g.has(Ses.kucuk(x)) && g.add(Ses.kucuk(x)));
   };
@@ -423,7 +423,7 @@ const Ogretmen = (() => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.kay) KAYIT[d.kay]();
     else if (b.id === 'yedekAl') yedekAl();
-    else if (b.id === 'dene') Ses.soyle('En sevdiğim yemek karpuz.');
+    else if (b.id === 'dene') Ses.soyle('En sevdiğim yemek makarna.');
     else if (d.geri) { delete foto[d.geri]; yenile(); sakla('foto', foto) }
     else if (d.gizle) { gizli = gizli.includes(d.gizle) ? gizli.filter(x => x !== d.gizle) : [...gizli, d.gizle]; yenile(); sakla('gizli', gizli) }
     else if (d.sil || d.ssil) {

@@ -4,7 +4,7 @@ const KARTLAR = [
   {id:'anne', ad:'anne', grup:'kisi'}, {id:'baba', ad:'baba', grup:'kisi'},
   {id:'alperen', ad:'Alperen', grup:'kisi'}, {id:'hatice', ad:'Hatice teyze', grup:'kisi'},
 
-  {id:'pilav', ad:'pilav', grup:'yiyecek'}, {id:'corba', ad:'çorba', grup:'yiyecek'},
+  {id:'pilav', ad:'pilav', grup:'yiyecek'}, {id:'corba', ad:'çorba', grup:'yiyecek'}, {id:'makarna', ad:'makarna', grup:'yiyecek'},
   {id:'dondurma', ad:'dondurma', grup:'yiyecek'}, {id:'patates', ad:'patates', grup:'yiyecek'},
   {id:'balik', ad:'balık', grup:'yiyecek'}, {id:'mandalina', ad:'mandalina', grup:'yiyecek'},
   {id:'karpuz', ad:'karpuz', grup:'yiyecek'},
@@ -25,9 +25,12 @@ const KARTLAR = [
 // cevap: kabul edilenler, ilki ipucunda gösterilir. liste: bu gruptaki her kart da doğru sayılır.
 // tam: doğru cevaptan sonra okunan cümle ({c} yazdığı cevap, {e} "parka" gibi okunuşu)
 const SORULAR = [
-  {id:'ad', soru:'Adın ne?', cevap:['umut'], tam:'Adım Umut.', resim:'kimlik'},
-  {id:'yas', soru:'Kaç yaşındasın?', cevap:['9','dokuz'], tam:'Dokuz yaşındayım.', resim:'pasta'},
-  {id:'yemek', soru:'En sevdiğin yemek ne?', cevap:['balık'], liste:'yiyecek', tam:'En sevdiğim yemek {c}.', resim:'balik'},
-  {id:'iste', soru:'Ne yemek istersin?', cevap:[], liste:'yiyecek', tam:'{c} istiyorum.', resim:'aciktim'},
-  {id:'yer', soru:'Nereye gidelim?', cevap:[], liste:'disari', tam:'{e} gidelim.', resim:'yer'},
+  {id:'ad', soru:'Adın ne?', cevap:['umut kağan','umut'], tam:'Adım Umut Kağan.', resim:'kimlik'},
+  {id:'yas', soru:'Kaç yaşındasın?', cevap:['13','on üç'], tam:'On üç yaşındayım.', resim:'pasta'},
+  {id:'nereli', soru:'Nerelisin?', cevap:['rize','rizeli','rizeliyim'], tam:'Rizeliyim.', resim:'yer'},
+  {id:'baba', soru:'Babanın adı ne?', cevap:['mecit'], tam:'Babamın adı Mecit.', resim:'baba'},
+  {id:'anne', soru:'Annenin adı ne?', cevap:['sevim'], tam:'Annemin adı Sevim.', resim:'anne'},
+  {id:'abi', soru:'Abinin adı ne?', cevap:['kuzey burak','kuzey'], tam:'Abimin adı Kuzey Burak.', resim:'abi'},
+  {id:'sehir', soru:'Nerede yaşıyorsun?', cevap:['konya','konyada',"konya'da"], tam:"Konya'da yaşıyorum.", resim:'ev'},
+  {id:'yemek', soru:'En sevdiğin yemek ne?', cevap:['makarna'], tam:'En sevdiğim yemek makarna.', resim:'makarna'},
 ];

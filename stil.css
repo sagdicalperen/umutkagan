@@ -172,3 +172,4 @@ form input,select{width:100%;min-height:48px;border:2px solid var(--cizgi);borde
 
 .kayit{background:#e3f2ff;border-radius:18px;padding:16px;margin-top:12px;display:grid;gap:12px;justify-items:center;text-align:center}.kayit>b{font-size:clamp(28px,8vw,44px);line-height:1.2}.kayit.suruyor{background:#ffd9d2}.kayit.suruyor .buyuk{background:#c22f1d}.kayit p:empty{display:none}
 .ikili{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}.kucuk:disabled{opacity:.4}#ogretmen section>.ikili{justify-content:flex-start}
+.bosTus{font-size:14px;color:#42536e}

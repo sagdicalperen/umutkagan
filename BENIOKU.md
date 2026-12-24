@@ -4,9 +4,9 @@ Konuşma kartları, kelime yazma ve soru cevaplama sayfası. Düz HTML, CSS ve J
 
 - `veri.js`: hazır kartlar ve sorular
 - `uygulama.js`: üç oyun ve öğretmen bölümü
-- `ses.js`, `ses/`: öğretmenin kendi kayıtları, sonra cihazın Türkçe sesi, en son hazır kayıtlar
+- `ses.js`, `ses/`: öğretmenin cihazdaki kayıtları, sonra hazır kayıtlar, en son cihazın Türkçe sesi
 - `sw.js`: internetsiz açılış. Dosya eklenince listeye yazılır ve `AD` sürümü artırılır.
 
 Öğretmen bölümünde eklenen fotoğraf, kelime ve sorular yalnızca o cihazın tarayıcısında durur.
 
-Resimler: Microsoft Fluent Emoji (MIT). Yazı tipi: Andika, SIL International (OFL 1.1). Kayıtlı ses: Piper `tr_TR-fettah-medium` (veri kümesi CC0).
+Resimler: Microsoft Fluent Emoji (MIT). Yazı tipi: Andika, SIL International (OFL 1.1). Kayıtlı ses: ElevenLabs, Alperen sesi.

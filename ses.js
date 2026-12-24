@@ -1,4 +1,4 @@
-// Ses sırası: öğretmenin kendi kayıtları, cihazın Türkçe sesi, en son ses/umut.mp3 içindeki hazır kayıtlar (SESLER: metin -> [başlangıç, süre]).
+// Ses sırası: öğretmenin bu cihazdaki kayıtları, ses/umut.mp3 içindeki hazır kayıtlar, kaydı olmayanlar için cihazın Türkçe sesi (SESLER: metin -> [başlangıç, süre]).
 const Ses = (() => {
   let ac = null, tampon = null, sira = 0, calan = [], yukleme = null;
   const kendi = new Map(); // metin -> {wav, tampon}, IndexedDB'de saklanır
@@ -99,7 +99,7 @@ const Ses = (() => {
   async function soyle(metin) {
     sus(); const no = sira;
     if (await kayit(metin, no, true) || no !== sira) return;
-    const once = Ayar.ses === 'kayit' ? false : !!turkce();
+    const once = Ayar.ses === 'cihaz' && !!turkce();
     if (once && await cihaz(metin, no)) return;
     if (no !== sira) return;
     if (await kayit(metin, no, false)) return;
