@@ -220,3 +220,18 @@ form input,select{width:100%;min-height:48px;border:2px solid var(--cizgi);borde
 }
 @media(max-height:480px) and (orientation:landscape){.tahta{--kisi:200px;--eylem:228px}.kisi,.eylem{align-content:stretch;grid-auto-rows:minmax(84px,1fr)}}
 @media(max-width:380px){#sOrta .kart{font-size:12.500px}}
+
+/* Konuş: saate göre öneri şeridi. Boşken de yerini korur, altındaki kartlar kaymaz. */
+#oneri{flex:none;display:flex;align-items:stretch;gap:6px;height:66px;padding:0 6px 6px;background:#fff}#oneri[hidden]{display:none}
+#oneri>b{flex:0 0 54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.1;text-align:center}#oneri svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
+#oneri>p{margin:auto 0;color:#4a5a73;font-size:16px}
+#oneri>button{flex:1 1 0;min-width:0;max-width:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 3px;border-radius:14px;background:var(--g);font-weight:700;font-size:13.500px;line-height:1.1}
+#oneri button img,#oneri button .bos{width:36px;height:36px;flex:none}#oneri button:active{transform:scale(.96)}
+@media(max-width:599px) and (orientation:portrait){#oneri>button:nth-of-type(n+4){display:none}}
+@media(max-height:700px) and (max-width:599px) and (orientation:portrait){#sOrta{grid-auto-rows:minmax(92px,auto)}#sOrta .kart img,#sOrta .kart .bos{width:min(58px,88%)}}
+@media(max-height:480px){#oneri{height:48px;padding-bottom:4px}#oneri>b{flex-direction:row;flex-basis:96px;gap:4px}#oneri>button{flex-direction:row;gap:8px;font-size:15px}#oneri button img,#oneri button .bos{width:34px;height:34px}.kisi,.eylem{grid-auto-rows:minmax(78px,1fr)!important}#sOrta{grid-auto-rows:minmax(80px,auto)!important}}
+@media(min-width:700px) and (min-height:600px){#oneri{height:92px;gap:12px;padding:0 12px 10px}#oneri>b{flex-basis:96px;font-size:17px}#oneri svg{width:34px;height:34px}#oneri>button{flex-direction:row;gap:12px;font-size:21px}#oneri button img,#oneri button .bos{width:66px;height:66px}#oneri>p{font-size:20px}}
+.saatler b small{display:block;font-weight:400;font-size:14px}.saatler em{flex-wrap:wrap}.saatler em span{background:#fff;border-radius:10px;padding:3px 9px;margin:2px;font-style:normal}
+@media(min-width:700px) and (max-width:1000px) and (min-height:600px){#oneri>b{flex-basis:78px;font-size:15px}#oneri>button{gap:6px;font-size:17px}#oneri button img,#oneri button .bos{width:54px;height:54px}}
+@media(max-height:700px) and (orientation:portrait){.secenek{gap:8px}.secenek button{min-height:58px}}
+.saatler~p{margin-top:12px}
