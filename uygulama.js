@@ -449,12 +449,12 @@ const Ogretmen = (() => {
     bitir() { if (kaydedici?.state === 'recording') kaydedici.stop() },
     async basla() {
       const metin = okunacak()[kacinci]; Ses.sus();
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({audio: true}) } catch (e) { return kayitNot('Mikrofona ulaşılamadı. Tarayıcının sorduğu mikrofon iznini verin. Önizleme sayfasında kayıt çalışmaz, umutkagan.tr üzerinden deneyin.') }
+      let akis; Ses.oturum('play-and-record'); try { akis = await navigator.mediaDevices.getUserMedia({audio: true}) } catch (e) { Ses.oturum('playback'); return kayitNot('Mikrofona ulaşılamadı. Tarayıcının sorduğu mikrofon iznini verin. Önizleme sayfasında kayıt çalışmaz, umutkagan.tr üzerinden deneyin.') }
       const p = [], r = new MediaRecorder(akis); kaydedici = r;
       const sure = setTimeout(() => KAYIT.bitir(), 8000);
       r.ondataavailable = e => p.push(e.data);
       r.onstop = async () => {
-        clearTimeout(sure); akis.getTracks().forEach(t => t.stop()); kaydedici = null;
+        clearTimeout(sure); akis.getTracks().forEach(t => t.stop()); kaydedici = null; Ses.oturum('playback');
         let not = 'Ses duyulmadı, bir daha deneyin.', oldu = false;
         try { const w = await Ses.wavYap(await new Blob(p, {type: r.mimeType}).arrayBuffer()); if (w) { await Ses.kaydet(metin, w); oldu = true; not = 'Kaydedildi.' } } catch (e) { not = 'Kayıt saklanamadı, bir daha deneyin.' }
         kayitCiz(); kayitNot(not); if (oldu && acik === 'ogretmen') Ses.soyle(metin);
