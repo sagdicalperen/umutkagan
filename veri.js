@@ -3,7 +3,7 @@
 // grup: kisi | yiyecek | disari | ihtiyac | eylem     e: "gidelim" ile okunuşu (parka, eve)
 const KARTLAR = [
   {id:'anne', ad:'anne', grup:'kisi', foto:true}, {id:'baba', ad:'baba', grup:'kisi', foto:true},
-  {id:'alperen', ad:'Alperen', grup:'kisi'}, {id:'hatice', ad:'Hatice teyze', grup:'kisi'},
+  {id:'alperen', ad:'Alperen', grup:'kisi', foto:true}, {id:'hatice', ad:'Hatice teyze', grup:'kisi'},
 
   {id:'pilav', ad:'pilav', grup:'yiyecek'}, {id:'corba', ad:'çorba', grup:'yiyecek'}, {id:'makarna', ad:'makarna', grup:'yiyecek'},
   {id:'dondurma', ad:'dondurma', grup:'yiyecek'}, {id:'patates', ad:'patates', grup:'yiyecek'},
