@@ -22,15 +22,15 @@ const KARTLAR = [
   {id:'gidelim', ad:'gidelim', grup:'eylem'}, {id:'istemiyorum', ad:'istemiyorum', grup:'eylem'},
 ];
 
-// cevap: kabul edilenler, ilki ipucunda gösterilir. liste: bu gruptaki her kart da doğru sayılır.
+// kart: seçenek kartında yazan. cevap: kabul edilenler, ilki ipucunda gösterilir. liste: bu gruptaki her kart da doğru sayılır.
 // tam: doğru cevaptan sonra okunan cümle ({c} yazdığı cevap, {e} "parka" gibi okunuşu)
 const SORULAR = [
-  {id:'ad', soru:'Adın ne?', cevap:['umut kağan','umut'], tam:'Adım Umut Kağan.', resim:'kimlik'},
-  {id:'yas', soru:'Kaç yaşındasın?', cevap:['13','on üç'], tam:'On üç yaşındayım.', resim:'pasta'},
-  {id:'nereli', soru:'Nerelisin?', cevap:['rize','rizeli','rizeliyim'], tam:'Rizeliyim.', resim:'yer'},
-  {id:'baba', soru:'Babanın adı ne?', cevap:['mecit'], tam:'Babamın adı Mecit.', resim:'baba'},
-  {id:'anne', soru:'Annenin adı ne?', cevap:['sevim'], tam:'Annemin adı Sevim.', resim:'anne'},
-  {id:'abi', soru:'Abinin adı ne?', cevap:['kuzey burak','kuzey'], tam:'Abimin adı Kuzey Burak.', resim:'abi'},
-  {id:'sehir', soru:'Nerede yaşıyorsun?', cevap:['konya','konyada',"konya'da"], tam:"Konya'da yaşıyorum.", resim:'ev'},
-  {id:'yemek', soru:'En sevdiğin yemek ne?', cevap:['makarna'], tam:'En sevdiğim yemek makarna.', resim:'makarna'},
+  {id:'ad', soru:'Adın ne?', kart:'Umut Kağan', cevap:['umut kağan','umut'], tam:'Adım Umut Kağan.', resim:'kimlik'},
+  {id:'yas', soru:'Kaç yaşındasın?', kart:'13', cevap:['13','on üç'], tam:'On üç yaşındayım.', resim:'pasta'},
+  {id:'nereli', soru:'Nerelisin?', kart:'Rize', cevap:['rize','rizeli','rizeliyim'], tam:'Rizeliyim.', resim:'yer'},
+  {id:'baba', soru:'Babanın adı ne?', kart:'Mecit', cevap:['mecit'], tam:'Babamın adı Mecit.', resim:'baba'},
+  {id:'anne', soru:'Annenin adı ne?', kart:'Sevim', cevap:['sevim'], tam:'Annemin adı Sevim.', resim:'anne'},
+  {id:'abi', soru:'Abinin adı ne?', kart:'Kuzey Burak', cevap:['kuzey burak','kuzey'], tam:'Abimin adı Kuzey Burak.', resim:'abi'},
+  {id:'sehir', soru:'Nerede yaşıyorsun?', kart:'Konya', cevap:['konya','konyada',"konya'da"], tam:"Konya'da yaşıyorum.", resim:'ev'},
+  {id:'yemek', soru:'En sevdiğin yemek ne?', kart:'makarna', cevap:['makarna'], tam:'En sevdiğim yemek makarna.', resim:'makarna'},
 ];

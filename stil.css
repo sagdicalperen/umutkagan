@@ -173,3 +173,10 @@ form input,select{width:100%;min-height:48px;border:2px solid var(--cizgi);borde
 .kayit{background:#e3f2ff;border-radius:18px;padding:16px;margin-top:12px;display:grid;gap:12px;justify-items:center;text-align:center}.kayit>b{font-size:clamp(28px,8vw,44px);line-height:1.2}.kayit.suruyor{background:#ffd9d2}.kayit.suruyor .buyuk{background:#c22f1d}.kayit p:empty{display:none}
 .ikili{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}.kucuk:disabled{opacity:.4}#ogretmen section>.ikili{justify-content:flex-start}
 .bosTus{font-size:14px;color:#42536e}
+
+.cevapKutu[hidden]{display:none}
+.secenek{width:100%;max-width:760px;margin:auto auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.secenek button{background:#fff;border:3px solid var(--cizgi);box-shadow:inset 0 -5px 0 #e6eef8;border-radius:18px;min-height:clamp(58px,10.500vh,120px);padding:4px 6px;font-weight:700;font-size:clamp(23px,6.500vw,40px);line-height:1.15}
+.secenek button:active{background:#fff4cf}.secenek button:disabled{opacity:.15}.secenek .parla{background:var(--sari);border-color:#a87800}.secenek .salla{border-color:#c22f1d}
+@media(orientation:landscape){.secenek{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px;margin:auto}.secenek button{font-size:clamp(20px,2.800vw,36px)}}
+@media(max-height:480px) and (orientation:landscape){.sorma:has(.secenek){grid-template-columns:minmax(0,1fr);justify-items:center}.sorma>.secenek{margin:6px 0}#ipucuYeri:not(:empty){top:58px}.secenek button{min-height:72px}}

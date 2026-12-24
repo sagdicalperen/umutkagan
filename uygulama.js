@@ -3,7 +3,7 @@ const Depo = {
   al(k, v) { try { return JSON.parse(localStorage.getItem('umut-' + k)) ?? v } catch (e) { return v } },
   koy(k, v) { try { localStorage.setItem('umut-' + k, JSON.stringify(v)); return true } catch (e) { return false } }
 };
-var Ayar = Object.assign({ses: 'oto', hiz: .85, klavye: 'q', ipucu: true}, Depo.al('ayar', {}));
+var Ayar = Object.assign({ses: 'oto', hiz: .85, klavye: 'q', ipucu: true, cevap: 'sec'}, Depo.al('ayar', {}));
 let foto = Depo.al('foto', {}), ekKart = Depo.al('kart', []), gizli = Depo.al('gizli', []),
     ekSoru = Depo.al('soru', []), basamak = Depo.al('basamak', {});
 
@@ -223,62 +223,76 @@ const Yaz = (() => {
   return {ac: raf, dur() { dur(); kok.classList.remove('bakiyor', 'sira-sende'); hedef = null }, tus};
 })();
 
-/* ---------- 3. Cevapla: sesli ve yazılı soru, yazılı cevap ---------- */
+/* ---------- 3. Cevapla: sesli ve yazılı soru ----------
+   Seçerek: bütün soruların cevapları kart olarak durur, doğru kelimeyi seçer. Yazarak: klavyeyle yazar. */
 const Cevapla = (() => {
   const kok = $('#cevapla');
-  let sira = [], toplam = 0, biten = 0, s, yazi, ipucu, tekrar, yanlis, tamam, z;
+  let sira = [], toplam = 0, biten = 0, s, yazi, ipucu, tekrar, yanlis, tamam, z, secilen = null;
   const listesi = s => s.liste ? grup(s.liste) : [];
   const beklenen = s => s.cevap[0] || kucuk(listesi(s)[0]?.ad || '');
 
+  const kartYazi = s => s.kart || buyukBas(beklenen(s));
+  function secenekler(s) {
+    const d = kartYazi(s), l = [...new Set(sorular().map(kartYazi))].filter(x => x && x !== d && !uyar(s, x));
+    return karistir([d, ...karistir(l).slice(0, 11)]);
+  }
   function basla() { sira = karistir(sorular()).map(s => ({s, tekrar: false})); toplam = sira.length; biten = 0; sor() }
   function sor() {
     clearTimeout(z);
     if (!sira.length) return bitis();
     ({s, tekrar} = sira.shift()); yazi = ''; ipucu = 0; yanlis = 0; tamam = false;
+    const sec = Ayar.cevap !== 'yaz';
     kok.innerHTML = `<header class="ust">${evDugme}<div class="noktalar">${Array.from({length: toplam}, (_, i) => `<i class="${i < biten ? 'var' : ''}"></i>`).join('')}</div></header>
       <div class="sorma">
         <button type="button" class="soru" data-is="dinle" aria-label="Soruyu dinle">${IKON.dinle}<span>${kacir(s.soru)}</span></button>
         <div id="ipucuYeri" aria-live="polite"></div>
-        <div class="cevapKutu" id="cevapKutu" aria-live="polite"></div>
+        <div class="cevapKutu" id="cevapKutu" aria-live="polite" ${sec ? 'hidden' : ''}></div>
         <p id="cSoz" aria-live="polite"></p>
-        <div class="tuslar klavye">${klavye(true)}</div>
-        <div class="alt"><button type="button" class="arac" data-is="sil" aria-label="Son harfi sil">${IKON.sil}</button><button type="button" class="bosTus" data-h=" " aria-label="Boşluk">boşluk</button>${Ayar.ipucu ? `<button type="button" class="ipucu" data-is="ipucu">${IKON.ipucu}İpucu</button>` : ''}<button type="button" class="tamam" data-is="tamam">Tamam</button></div>
+        ${sec ? `<div class="secenek">${secenekler(s).map(x => `<button type="button" data-sec="${kacir(x)}">${kacir(x)}</button>`).join('')}</div>` : `<div class="tuslar klavye">${klavye(true)}</div>`}
+        <div class="alt">${sec ? '' : `<button type="button" class="arac" data-is="sil" aria-label="Son harfi sil">${IKON.sil}</button><button type="button" class="bosTus" data-h=" " aria-label="Boşluk">boşluk</button>`}${Ayar.ipucu ? `<button type="button" class="ipucu" data-is="ipucu">${IKON.ipucu}İpucu</button>` : ''}${sec ? '' : '<button type="button" class="tamam" data-is="tamam">Tamam</button>'}</div>
       </div>`;
     ciz(); Ses.soyle(s.soru);
   }
   function ciz() { $('#cevapKutu').textContent = yazi; const t = kok.querySelector('.tamam'); if (t) t.disabled = !yazi.trim() }
   function ekle(h) { if (tamam || yazi.length >= 24 || (h === ' ' && !yazi)) return; yazi += h; $('#cSoz').textContent = ''; ciz() }
   function sil() { if (!tamam) { yazi = yazi.slice(0, -1); ciz() } }
-  function eslesen() {
-    const y = ' ' + kucuk(yazi) + ' ', ic = x => x && y.includes(' ' + kucuk(x) + ' ');
+  function uyar(s, metin) {
+    const y = ' ' + kucuk(metin) + ' ', ic = x => x && y.includes(' ' + kucuk(x) + ' ');
     const k = listesi(s).find(k => ic(k.ad) || ic(k.e));
     if (k) return {c: k.ad, e: k.e || k.ad};
     const c = s.cevap.find(ic); return c ? {c, e: c} : null;
   }
   async function bak() {
     if (tamam || !yazi.trim()) return;
-    const m = eslesen();
+    const m = uyar(s, yazi), kart = secilen; secilen = null;
     if (!m) {
-      yanlis++; $('#cSoz').textContent = 'Bir daha dene'; $('#cevapKutu').classList.add('salla');
-      z = setTimeout(() => $('#cevapKutu')?.classList.remove('salla'), 500);
+      yanlis++; $('#cSoz').textContent = 'Bir daha dene'; const k = kart || $('#cevapKutu'); k.classList.add('salla');
+      z = setTimeout(() => k.classList.remove('salla'), 700);
       const simdi = s; await Ses.soyle('Bir daha dene.'); if (s === simdi && !tamam) Ses.soyle(s.soru);
       return;
     }
     tamam = true;
     const kendi = !ipucu && !yanlis, cumle = buyukBas((s.tam || '{c}').replace('{c}', m.c).replace('{e}', m.e));
     if (kendi || tekrar) biten++; else sira.push({s, tekrar: true});
-    kok.querySelector('.cevapKutu').classList.add('ok');
+    $('#cevapKutu').hidden = false; $('#cevapKutu').classList.add('ok');
     $('#ipucuYeri').innerHTML = ''; $('#cSoz').textContent = cumle;
-    kok.querySelector('.tuslar').outerHTML = `<div class="son">${kendi ? '<img src="resim/yildiz.webp" alt="yıldız">' : ''}<button type="button" class="buyuk" data-is="devam">Devam</button></div>`;
+    kok.querySelector('.tuslar,.secenek').outerHTML = `<div class="son">${kendi ? '<img src="resim/yildiz.webp" alt="yıldız">' : ''}<button type="button" class="buyuk" data-is="devam">Devam</button></div>`;
     kok.querySelector('.alt').remove();
     Ses.soyle(cumle);
   }
-  // Dinlemek yardım sayılmaz. İpucu sırası: resim, ilk harf, cevabın tamamı. Harf ve cevap görünüp kaybolur.
+  // Dinlemek yardım sayılmaz. Yazarken ipucu sırası: resim, ilk harf, cevabın tamamı. Harf ve cevap görünüp kaybolur.
   function ipucuVer() {
     ipucu++;
     const y = $('#ipucuYeri'), r = s.liste && !s.cevap.length ? listesi(s).slice(0, 4).map(k => gorsel(k.id, k.ad)).join('') : s.resim ? gorsel(s.resim) : '';
     const adim = r ? ipucu : ipucu + 1, c = beklenen(s);
     clearTimeout(ipucuVer.z);
+    const kartlar = [...kok.querySelectorAll('[data-sec]')];
+    if (kartlar.length && adim > 1) { // seçerek: önce kartlar üçe iner, sonra doğru kart bir an parlar
+      const d = kartlar.find(x => x.dataset.sec === kartYazi(s));
+      if (adim === 2) karistir(kartlar.filter(x => x !== d)).slice(2).forEach(x => { x.disabled = true });
+      else { d.classList.add('parla'); ipucuVer.z = setTimeout(() => d.classList.remove('parla'), 1400) }
+      return;
+    }
     if (adim === 1) { y.innerHTML = r; return }
     y.innerHTML = `<b>${kacir(adim === 2 ? [...c][0] : c)}</b>`;
     ipucuVer.z = setTimeout(() => { y.innerHTML = r }, adim === 2 ? 1400 : 2000);
@@ -288,7 +302,7 @@ const Cevapla = (() => {
     Ses.soyle('Bitti.');
   }
   const IS = {dinle: () => Ses.soyle(s.soru), sil, tamam: bak, ipucu: ipucuVer, devam: sor, bastan: basla};
-  kok.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.h ? ekle(b.dataset.h) : IS[b.dataset.is]?.() });
+  kok.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sec) { if (!tamam) { yazi = b.dataset.sec; secilen = b; ciz(); bak() } } else b.dataset.h ? ekle(b.dataset.h) : IS[b.dataset.is]?.() });
   function tus(e) {
     if (!kok.querySelector('.tuslar')) return;
     if (e.key === 'Backspace') sil(); else if (e.key === 'Enter') { e.preventDefault(); bak() }
@@ -326,6 +340,7 @@ const Ogretmen = (() => {
       <form id="soruF"><label>Yeni soru<input id="sSoru" required maxlength="80" placeholder="Hangi okula gidiyorsun?" autocomplete="off"></label>
       <label>Doğru cevaplar (virgülle ayırın)<input id="sCevap" required maxlength="120" autocomplete="off"></label><button class="buyuk">Soruyu ekle</button></form></section>
     <section><h2>Ayarlar</h2><div class="ayar">
+      <label>Soruları cevaplama<select id="aCevap"><option value="sec">Kelime kartı seçerek</option><option value="yaz">Klavyeyle yazarak</option></select></label>
       <label>Klavye sırası<select id="aKlavye"><option value="q">Telefondaki gibi (Q)</option><option value="alf">Alfabe sırası</option></select></label>
       <label>İpucu düğmesi<select id="aIpucu"><option value="1">Görünsün</option><option value="">Görünmesin</option></select></label>
       <label>Ses<select id="aSes"><option value="oto">Alperen'in sesi</option><option value="cihaz">Telefonun sesi</option></select></label>
@@ -337,7 +352,7 @@ const Ogretmen = (() => {
     <section><h2>Yedek</h2><p>Fotoğraflar, kayıtlar, kelimeler ve sorular tek dosyada toplanır. Dosyayı öbür telefona gönderip orada “Yedekten yükle” deyin. Yüklemek, o telefondakilerin yerine geçer.</p>
       <p class="ikili"><button type="button" class="kucuk" id="yedekAl">Yedek al</button><label class="kucuk">Yedekten yükle<input type="file" id="yedekYukle" accept=".json,application/json"></label></p></section></div>`;
     kayitCiz();
-    $('#aKlavye').value = Ayar.klavye; $('#aIpucu').value = Ayar.ipucu ? '1' : ''; $('#aSes').value = Ayar.ses === 'cihaz' ? 'cihaz' : 'oto'; $('#aHiz').value = String(Ayar.hiz);
+    $('#aCevap').value = Ayar.cevap === 'yaz' ? 'yaz' : 'sec'; $('#aKlavye').value = Ayar.klavye; $('#aIpucu').value = Ayar.ipucu ? '1' : ''; $('#aSes').value = Ayar.ses === 'cihaz' ? 'cihaz' : 'oto'; $('#aHiz').value = String(Ayar.hiz);
   }
 
   /* Kendi sesiyle kayıt: metinler tek tek gelir */
@@ -417,7 +432,7 @@ const Ogretmen = (() => {
     else if (t.id === 'kFoto') { yeniFoto = null; if (t.files[0]) try { yeniFoto = await kucult(t.files[0]) } catch (x) { uyari('Bu fotoğraf açılamadı. Başka bir fotoğraf deneyin.') } }
     else if (t.id === 'kGrup') $('#kEk').hidden = t.value !== 'disari';
     else if (t.dataset.bas) { basamak[t.dataset.bas] = {...durum(t.dataset.bas), b: +t.value, art: 0}; sakla('basamak', basamak) }
-    else if (/^a[A-Z]/.test(t.id)) { Ayar = {klavye: $('#aKlavye').value, ipucu: !!$('#aIpucu').value, ses: $('#aSes').value, hiz: +$('#aHiz').value}; sakla('ayar', Ayar) }
+    else if (/^a[A-Z]/.test(t.id)) { Ayar = {cevap: $('#aCevap').value, klavye: $('#aKlavye').value, ipucu: !!$('#aIpucu').value, ses: $('#aSes').value, hiz: +$('#aHiz').value}; sakla('ayar', Ayar) }
   });
   kok.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
