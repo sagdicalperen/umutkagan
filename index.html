@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Umut'un oyunları</title>
+<meta name="claude:search" content="Türkçe, telefonda ve tablette çalışan üç bölümlü bir oyun sayfası: resimli kartlarla cümle kurup sesli okutma, resme bakıp kelime yazma ve sesli sorulan soruya yazarak cevap verme. Büyük resimli kartlar, renkli sütunlar, harf taşları ve ekran klavyesi vardır. Öğretmen bölümünden fotoğraf, kelime ve soru eklenir.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffcf3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Umut">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="resim/ikon-192.png">
+<link rel="apple-touch-icon" href="resim/ikon-192.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<main id="ana" class="sayfa">
+  <a class="kapi k1" href="#konus"><img src="resim/istiyorum.webp" alt=""><b>Konuş</b></a>
+  <a class="kapi k2" href="#yaz"><img src="resim/karpuz.webp" alt=""><b>Yaz</b></a>
+  <a class="kapi k3" href="#cevapla"><img src="resim/balon.webp" alt=""><b>Cevapla</b></a>
+  <button id="ogrAc" type="button">Öğretmen: basılı tutun</button>
+</main>
+
+<main id="konus" class="sayfa" hidden>
+  <header class="serit">
+    <a class="ev" href="#" aria-label="Ana sayfa"><img src="resim/ev.webp" alt=""></a>
+    <div id="cumle" aria-live="polite"></div>
+    <button id="cSil" type="button" class="arac" aria-label="Son kartı sil"><svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>
+    <button id="cOku" type="button" class="arac oku" aria-label="Cümleyi oku"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16 9c1.700 1.700 1.700 4.300 0 6M18.500 6.500c3 3 3 8 0 11"/></svg></button>
+  </header>
+  <div class="tahta">
+    <section id="sKisi" class="sutun kisi" aria-label="Kişiler"></section>
+    <section class="orta">
+      <div id="sekme" role="group" aria-label="Kart grupları"></div>
+      <div id="sOrta" class="sutun"></div>
+    </section>
+    <section id="sEylem" class="sutun eylem" aria-label="Eylemler"></section>
+  </div>
+</main>
+
+<main id="yaz" class="sayfa" hidden></main>
+<main id="cevapla" class="sayfa" hidden></main>
+<main id="ogretmen" class="sayfa" hidden></main>
+
+<script src="veri.js"></script>
+<script src="ses/kayitlar.js"></script>
+<script src="ses.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>

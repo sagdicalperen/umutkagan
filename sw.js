@@ -1,0 +1,9 @@
+// İnternet yokken de açılsın: önce ağdan dener, olmazsa saklanan kopyayı verir.
+const AD = 'umut-1';
+const DOSYA = ['./', 'index.html', 'stil.css', 'veri.js', 'ses.js', 'uygulama.js', 'ses/kayitlar.js', 'ses/umut.mp3', 'resim/aci.webp', 'resim/aciktim.webp', 'resim/alperen.webp', 'resim/anne.webp', 'resim/baba.webp', 'resim/balik.webp', 'resim/balon.webp', 'resim/bitti.webp', 'resim/corba.webp', 'resim/disari.webp', 'resim/dondurma.webp', 'resim/ev.webp', 'resim/evet.webp', 'resim/gidelim.webp', 'resim/hatice.webp', 'resim/hayir.webp', 'resim/ikon-192.png', 'resim/ikon-512.png', 'resim/istemiyorum.webp', 'resim/istiyorum.webp', 'resim/kalem.webp', 'resim/karpuz.webp', 'resim/kimlik.webp', 'resim/mandalina.webp', 'resim/market.webp', 'resim/okul.webp', 'resim/park.webp', 'resim/pasta.webp', 'resim/patates.webp', 'resim/pilav.webp', 'resim/su.webp', 'resim/tuvalet.webp', 'resim/uyku.webp', 'resim/ver.webp', 'resim/yardim.webp', 'resim/yer.webp', 'resim/yildiz.webp', 'resim/yuruyus.webp', 'font/andika-latin-400-normal.woff2', 'font/andika-latin-700-normal.woff2', 'font/andika-latin-ext-400-normal.woff2', 'font/andika-latin-ext-700-normal.woff2'];
+self.addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(DOSYA)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('umut-') && x !== AD).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => { if (r.ok && r.status === 200) { const k = r.clone(); caches.open(AD).then(c => c.put(e.request, k)) } return r }).catch(() => caches.match(e.request, {ignoreSearch: true})));
+});
